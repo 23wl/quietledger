@@ -1,0 +1,121 @@
+name: Desktop builds
+
+# Builds the QuietLedger desktop app for Linux, Windows and macOS on every push
+# to main. This workflow is separate from the website deploy workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux x86_64 (.deb, AppImage)
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop -> target
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Build .deb
+        run: |
+          cargo install cargo-deb --locked
+          cargo deb --no-build --no-strip
+
+      - name: Build AppImage
+        run: bash packaging/linux-appimage.sh
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: quietledger-linux-x86_64
+          if-no-files-found: error
+          path: |
+            desktop/target/debian/*.deb
+            desktop/target/appimage/*.AppImage
+
+  windows:
+    name: Windows x86_64 (.exe, .msi)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop -> target
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Build .msi
+        shell: pwsh
+        run: |
+          choco install wixtoolset -y --no-progress
+          $wix = Get-ChildItem "C:\Program Files (x86)" -Directory -Filter "WiX Toolset*" | Select-Object -First 1
+          if (-not $wix) { throw "WiX Toolset was not found after install." }
+          $env:Path = "$($wix.FullName)\bin;$env:Path"
+          New-Item -ItemType Directory -Force -Path target\wix | Out-Null
+          candle.exe -arch x64 -out target\wix\main.wixobj packaging\wix\main.wxs
+          light.exe -out target\wix\QuietLedger_0.1.0_x64_en-US.msi target\wix\main.wixobj
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: quietledger-windows-x86_64
+          if-no-files-found: error
+          path: |
+            desktop/target/release/quietledger.exe
+            desktop/target/wix/*.msi
+
+  macos:
+    name: macOS universal (.dmg)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop -> target
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build universal app and .dmg
+        run: bash packaging/macos-dmg.sh
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quietledger-macos-universal
+          if-no-files-found: error
+          path: desktop/target/dmg/*.dmg

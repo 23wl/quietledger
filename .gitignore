@@ -1,5 +1,6 @@
 # Rust build output
 /target
+/desktop/target
 
 # Trunk build output
 /dist

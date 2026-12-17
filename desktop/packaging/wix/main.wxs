@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="windows-1252"?>
+<!-- WiX source for the QuietLedger Windows .msi (x64).
+     Build from the desktop/ folder after the release build (cargo build, release mode):
+       candle.exe -arch x64 -out target\wix\main.wixobj packaging\wix\main.wxs
+       light.exe -out target\wix\QuietLedger_0.1.0_x64_en-US.msi target\wix\main.wixobj
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="QuietLedger"
+           Language="1033"
+           Version="0.1.0"
+           Manufacturer="QuietLedger"
+           UpgradeCode="8E2E7C1A-5B7D-4E1B-9A0D-1F2B3C4D5E6F">
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of QuietLedger is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="QuietLedger">
+          <Component Id="MainExecutable"
+                     Guid="A1B2C3D4-1111-4222-8333-444455556666"
+                     Win64="yes">
+            <File Id="QuietLedgerExe"
+                  Name="quietledger.exe"
+                  Source="target\release\quietledger.exe"
+                  KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="QuietLedger" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="StartMenuShortcut"
+                 Guid="B1B2C3D4-2222-4222-8333-444455556666"
+                 Win64="yes">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="QuietLedger"
+                  Description="Private crypto tax report"
+                  Target="[INSTALLFOLDER]quietledger.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="CleanUpShortcutFolder"
+                      Directory="ApplicationProgramsFolder"
+                      On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\QuietLedger"
+                       Name="StartMenuShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="ProductFeature" Title="QuietLedger" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Product>
+</Wix>

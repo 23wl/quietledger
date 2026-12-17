@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=QuietLedger
+Comment=Private crypto tax report that runs on your machine
+Exec=quietledger
+Icon=quietledger
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=quietledger
