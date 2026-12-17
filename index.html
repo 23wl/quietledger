@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QuietLedger: private crypto tax report in your browser</title>
+    <meta
+      name="description"
+      content="Enter an Ethereum wallet address and get a crypto tax report. Everything runs in your browser. Your wallet data never leaves this page."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%230f766e'/%3E%3Cpath%20d='M16%206l8%203v6c0%205-3.4%208.8-8%2011-4.6-2.2-8-6-8-11V9z'%20fill='%23fff'/%3E%3Cpath%20d='M12%2015h8M12%2019h6'%20stroke='%230f766e'%20stroke-width='2'%20stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <script>
+      // Pick the theme before the first paint. No cookies. Local storage only.
+      (function () {
+        try {
+          var saved = localStorage.getItem("quietledger_theme");
+          var light =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches;
+          var theme =
+            saved === "light" || saved === "dark" ? saved : light ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+    <link data-trunk rel="css" href="styles.css" />
+    <link data-trunk rel="rust" data-bin="quietledger" data-wasm-opt="0" />
+  </head>
+  <body></body>
+</html>

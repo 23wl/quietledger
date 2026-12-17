@@ -1,0 +1,32 @@
+# QuietLedger owner config
+#
+# This is the only config file. Edit it before you build.
+# The values are compiled into the static site (the WebAssembly file and the HTML).
+# Rebuild after every change:  trunk build --release
+#
+# Keys in this file end up in public static files. Use free keys with limits only.
+
+[site]
+# Text shown next to the price and in the paywall.
+price_label = "$29 one-time in USDC"
+# Browser local-storage key for the honor-based unlock. Change it to cancel old unlocks.
+unlock_storage_key = "quietledger_unlocked_v1"
+
+[payment]
+# Name shown in the paywall and in Settings (for example "NOWPayments" or "Coinbase Commerce").
+provider = "NOWPayments"
+# Hosted checkout link. Make a payment link in your provider dashboard and paste it here.
+# Keep the full https:// URL. The placeholder below disables the Pay button.
+checkout_url = "https://nowpayments.io/payment/?iid=REPLACE_WITH_YOUR_PAYMENT_LINK_ID"
+
+[ethereum]
+# Blockscout Etherscan-compatible API. Free. No key is needed for light use.
+api_url = "https://eth.blockscout.com/api"
+# Optional free Blockscout API key for higher rate limits. Leave empty to use no key.
+api_key = ""
+
+[prices]
+# DefiLlama historical price API. Free. No key is needed.
+api_url = "https://coins.llama.fi"
+# Optional DefiLlama Pro key. Sent as "Authorization: Bearer <key>". Leave empty to use no key.
+api_key = ""

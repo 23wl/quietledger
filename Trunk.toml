@@ -1,0 +1,11 @@
+[build]
+target = "index.html"
+dist = "dist"
+# For a GitHub Pages project site, build with:
+#   trunk build --release --public-url "/quietledger/"
+# For Cloudflare Pages or a custom domain, the default "/" works.
+
+[serve]
+addresses = ["0.0.0.0"]
+port = 3000
+open = false

@@ -1,0 +1,12 @@
+# Rust build output
+/target
+
+# Trunk build output
+/dist
+
+# Local env and editor files
+.env
+.DS_Store
+*.swp
+.idea/
+.vscode/
